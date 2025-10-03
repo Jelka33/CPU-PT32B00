@@ -1,0 +1,290 @@
+A planning and documentation sketching file
+
+PT32B00 CPU
+
+General:
+    - 32-bit
+    - little endian
+    - 15 32-bit general purpose registers
+    - virtual memory support
+
+Instructions:
+    NOP (Cat. 0)                                                                                                        [encoding]: opcode: 0x00
+
+    ADD
+        - ADD %Rx, %Ra, %Rb     ; %Rx = %Ra + %Rb   (Cat. 1)                                                            [encoding]: opcode: 0x01; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - ADD %Rx, %Ra, imm32   ; %Rx = %Ra + imm32 (Cat. 3)                                                            [encoding]: opcode: 0x02; reg1: %Rx; reg2: %Ra; imm32
+        - ADD %Rx, %Ra, imm16   ; %Rx = %Ra + imm16 (Cat. 2)                                                            [encoding]: opcode: 0x03; reg1: %Rx; reg2: %Ra; imm16
+    ADC
+        - ADC %Rx, %Ra, %Rb     ; %Rx = %Ra + %Rb + CarryFlag   (Cat. 1)                                                [encoding]: opcode: 0x04; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - ADC %Rx, %Ra, imm32   ; %Rx = %Ra + imm32 + CarryFlag (Cat. 3)                                                [encoding]: opcode: 0x05; reg1: %Rx; reg2: %Ra; imm32
+        - ADC %Rx, %Ra, imm16   ; %Rx = %Ra + imm16 + CarryFlag (Cat. 2)                                                [encoding]: opcode: 0x06; reg1: %Rx; reg2: %Ra; imm16
+    SUB
+        - SUB %Rx, %Ra, %Rb     ; %Rx = %Ra - %Rb   (Cat. 1)                                                            [encoding]: opcode: 0x07; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - SUB %Rx, %Ra, imm32   ; %Rx = %Ra - imm32 (Cat. 3)                                                            [encoding]: opcode: 0x08; reg1: %Rx; reg2: %Ra; imm32
+        - SUB %Rx, %Ra, imm16   ; %Rx = %Ra - imm16 (Cat. 2)                                                            [encoding]: opcode: 0x09; reg1: %Rx; reg2: %Ra; imm16
+    SBB
+        - SBB %Rx, %Ra, %Rb     ; %Rx = %Ra - %Rb - CarryFlag   (Cat. 1)                                                [encoding]: opcode: 0x0A; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - SBB %Rx, %Ra, imm32   ; %Rx = %Ra - imm32 - CarryFlag (Cat. 3)                                                [encoding]: opcode: 0x0B; reg1: %Rx; reg2: %Ra; imm32
+        - SBB %Rx, %Ra, imm16   ; %Rx = %Ra - imm16 - CarryFlag (Cat. 2)                                                [encoding]: opcode: 0x0C; reg1: %Rx; reg2: %Ra; imm16
+    MUL
+        - MUL %Rx, %Ra, %Rb     ; %Rx = %Ra * %Rb   (lower 32 bits) (Cat. 1)                                            [encoding]: opcode: 0x0D; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - MUL %Rx, %Ra, imm32   ; %Rx = %Ra * imm32 (lower 32 bits) (Cat. 3)                                            [encoding]: opcode: 0x0E; reg1: %Rx; reg2: %Ra; imm32
+        - //TODO: imm16 version?
+    UMUL
+        - UMUL (%Rhi,%Rlo), %Ra, %Rb   ; (%Rhi:%Rlo) = %Ra * %Rb   (64 bits, unsigned) (Cat. 1)                         [encoding]: opcode: 0x0F; reg1: %Rhi; reg2: %Rlo; reg3: %Ra; reg4: %Rb
+        - UMUL (%Rhi,%Rlo), %Ra, imm32 ; (%Rhi:%Rlo) = %Ra * imm32 (64 bits, unsigned) (Cat. 3)                         [encoding]: opcode: 0x10; reg1: %Rhi; reg2: %Rlo; reg3: %Ra; imm32
+    SMUL
+        - SMUL (%Rhi,%Rlo), %Ra, %Rb   ; (%Rhi:%Rlo) = %Ra * %Rb   (64 bits, signed) (Cat. 1)                           [encoding]: opcode: 0x11; reg1: %Rhi; reg2: %Rlo; reg3: %Ra; reg4: %Rb
+        - SMUL (%Rhi,%Rlo), %Ra, imm32 ; (%Rhi:%Rlo) = %Ra * imm32 (64 bits, signed) (Cat. 3)                           [encoding]: opcode: 0x12; reg1: %Rhi; reg2: %Rlo; reg3: %Ra; imm32
+
+    AND
+        - AND %Rx, %Ra, %Rb     ; %Rx = %Ra AND %Rb     (Cat. 1)                                                        [encoding]: opcode: 0x13; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - AND %Rx, %Ra, imm32   ; %Rx = %Ra AND imm32   (Cat. 3)                                                        [encoding]: opcode: 0x14; reg1: %Rx; reg2: %Ra; imm32
+        - //TODO: imm16 version?
+    OR
+        - OR %Rx, %Ra, %Rb      ; %Rx = %Ra OR %Rb     (Cat. 1)                                                         [encoding]: opcode: 0x15; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - OR %Rx, %Ra, imm32    ; %Rx = %Ra OR imm32   (Cat. 3)                                                         [encoding]: opcode: 0x16; reg1: %Rx; reg2: %Ra; imm32
+        - //TODO: imm16 version?
+    XOR
+        - XOR %Rx, %Ra, %Rb     ; %Rx = %Ra XOR %Rb     (Cat. 1)                                                        [encoding]: opcode: 0x17; reg1: %Rx; reg2: %Ra; reg3: %Rb
+        - XOR %Rx, %Ra, imm32   ; %Rx = %Ra XOR imm32   (Cat. 3)                                                        [encoding]: opcode: 0x18; reg1: %Rx; reg2: %Ra; imm32
+        - //TODO: imm16 version?
+    SHR
+        - SHR %Rx, %Ra, imm5    ; %Rx = 'imm5'-bit logical right shift %Ra (Cat. 2)                                     [encoding]: opcode: 0x19; reg1: %Rx; reg2: %Ra; imm16: imm5
+    SAR
+        - SAR %Rx, %Ra, imm5    ; %Rx = 'imm5'-bit arithmetic right shift %Ra (Cat. 2)                                  [encoding]: opcode: 0x1A; reg1: %Rx; reg2: %Ra; imm16: imm5
+
+    CMP
+        - CMP %Ra, %Rb          ; sets flags depending on `%Ra - %Rb`   (does not store result) (Cat. 1)                [encoding]: opcode: 0x1B; reg2: %Ra; reg3: %Rb
+        - CMP %Ra, imm32        ; sets flags depending on `%Ra - imm32` (does not store result) (Cat. 3)                [encoding]: opcode: 0x1C; reg2: %Ra; imm32
+        - //TODO: imm16 version?
+
+    MOV
+        - MOV %Ra, %Rb          ; %Ra = %Rb     (Cat. 4)                                                                [encoding]: opcode: 0x1D; reg1: %Ra; reg2: %Rb
+        - MOV %Ra, imm32        ; %Ra = imm32   (Cat. 5)                                                                [encoding]: opcode: 0x1E; reg1: %Ra; imm32
+    LOAD
+        - LOAD %Ra, imm32<%Rb, immshl>%Rc    ; %Ra = memory[imm32 + %Rb * immshl + %Rc]   (Cat. 6)                      [encoding]: opcode: 0x1F; reg1: %Ra; reg2: %Rb; reg3: %Rc; immshl; [addressing mode]; imm32
+    STORE
+        - STORE imm32<%Rb, immshl>%Rc, %Ra   ; memory[imm32 + %Rb * immshl + %Rc] = %Ra   (Cat. 6)                      [encoding]: opcode: 0x20; reg1: %Ra; reg2: %Rb; reg3: %Rc; immshl; [addressing mode]; imm32
+    PUSH
+        - PUSH %Ra              ; memory[--SP] = %Ra    (Cat. 7)                                                        [encoding]: opcode: 0x21; reg1: %Ra
+        - PUSH imm32            ; memory[--SP] = imm32  (Cat. 8)                                                        [encoding]: opcode: 0x22; imm32
+    POP
+        - POP                   ; SP++                  (Cat. 7)                                                        [encoding]: opcode: 0x23; bit12: '0'
+        - POP %Ra               ; %Ra = memory[SP++]    (Cat. 7)                                                        [encoding]: opcode: 0x23; reg1: %Ra; bit12: '1'
+
+    JMP
+        - JMP imm32             ; PC = imm32            (Cat. 9)                                                        [encoding]: opcode: 0x24; bit8: '0'; bit9: '0'; bit10: '0'; condition; imm32
+        - JMP imm16             ; PC = PC + imm16       (Cat. 9)                                                        [encoding]: opcode: 0x24; bit8: '1'; bit9: '0'; bit10: '0'; condition; imm16
+        (both of the above could also be JZ, JE, JNZ, JNE, JC, JNC, JO, JNO, JN, JNN, JG,
+            JGE, JL, JLE, JA, JAE, JB, JBE)
+        - CALL imm32            ; push ++PC; PC = imm32       (Cat. 9)                                                  [encoding]: opcode: 0x24; bit8: '0'; bit9: '1'; bit10: '0'; condition_<none>; imm32
+        - CALL imm16            ; push ++PC; PC = PC + imm16  (Cat. 9)                                                  [encoding]: opcode: 0x24; bit8: '1'; bit9: '1'; bit10: '0'; condition_<none>; imm16
+        - CALL.X imm32          ; push ++PC; PC = imm32       (X can be any of the conditional symbols) (Cat. 9)        [encoding]: opcode: 0x24; bit8: '0'; bit9: '1'; bit10: '0'; condition; imm32
+        - CALL.X imm16          ; push ++PC; PC = PC + imm16  (X can be any of the conditional symbols) (Cat. 9)        [encoding]: opcode: 0x24; bit8: '1'; bit9: '1'; bit10: '0'; condition; imm16
+        - RET                   ; pop PC                                                                (Cat. 9)        [encoding]: opcode: 0x24; bit8: '0'; bit9: '0'; bit10: '1'; condition_<none>
+        - RET.X                 ; pop PC                    (X can be any of the conditional symbols)   (Cat. 9)        [encoding]: opcode: 0x24; bit8: '0'; bit9: '0'; bit10: '1'; condition;
+
+    INT
+        - INT imm8              ; push %FLAGS; push ++PC; PC = memory[IVTAR + imm8 * 4]  (Cat. 10)                      [encoding]: opcode: 0x25; imm8
+    IRET
+        - IRET                  ; pop PC; pop %FLAGS    (Cat. 0)                                                        [encoding]: opcode: 0x26
+
+    HLT (Cat. 0)                                                                                                        [encoding]: opcode: 0x27
+
+    IN
+        - IN %Ra, imm8          ; %Ra = portio[imm8]    (Cat. 11)                                                       [encoding]: opcode: 0x28; port: imm8; reg 1: %Ra
+    OUT
+        - OUT imm8, %Ra         ; portio[imm8] = %Ra    (Cat. 11)                                                       [encoding]: opcode: 0x29; port: imm8; reg 1: %Ra
+    
+    CLI
+        - CLI                   ; disable interrupts    (Cat. 0)                                                        [encoding]: opcode: 0x2A
+    STI
+        - STI                   ; enable interrupts     (Cat. 0)                                                        [encoding]: opcode: 0x2B
+
+Instruction Encodings:
+    - Category 0:   (a.k.a. zeros)
+
+        |00                    07||08                      15||16                      23||24                31|
+        |         OPCODE         ||                                    <zero>                                  |
+
+    - Category 1:   (a.k.a. 3 or 4 registers)
+
+        |00                    07||08        11|12         15||16        19|20        23||24                    31|
+        |         OPCODE         ||   reg 1    |   reg 2     ||   reg 3    |   reg 4    ||         <zero>         |
+
+    - Category 2:   (a.k.a. 2 registers & imm16)
+
+        |00                    07||08        11|12         15||16                     23||24                   31|
+        |         OPCODE         ||   reg 1    |   reg 2     ||                16-bit immediate                  |
+
+    - Category 3:   (a.k.a. 3 registers & imm32)
+
+        |00                    07||08        11|12         15||16        19|20        23||24                   31| |32                                                                                            63|
+        |         OPCODE         ||   reg 1    |   reg 2     ||   reg 3    |               <zero>                | |                                        32-bit immediate                                        |
+
+    - Category 4:   (a.k.a. MOV registers category)
+
+        |00                    07||08              13|14   15||16       19|20          23||24                  31|
+        |         OPCODE         ||      reg 1       |      reg 2         |               <zero>                 |
+
+    - Category 5:   (a.k.a. MOV immediate category)
+
+        |00                    07||08              13|14   15||16                      23||24                 31| |32                                                                                            63|
+        |         OPCODE         ||      reg 1       |                          <zero>                          | |                                        32-bit immediate                                        |
+
+    - Category 6:   (a.k.a. LOAD/STORE)
+
+        |00                    07||08        11|12         15||16        19|20 21|22 23||24 |25                  31| |32                                                                                            63|
+        |         OPCODE         ||   reg 1    |   reg 2     ||   reg 3    |     |          |        <zero>        | |                                        32-bit immediate                                        |
+                                                            shift left bits-/        |
+                                                                    addressing mode-/
+
+    - Category 7:   (a.k.a. PUSH-reg/POP)
+
+        |00                    07||08        11|12 |13     15||16                      23||24                  31|
+        |         OPCODE         ||   reg 1    |   |                           <zero>                            |
+                            [POP-use register]-/
+
+    - Category 8:   (a.k.a. PUSH-imm)
+
+        |00                    07||08        11|12         15||16                      23||24                 31| |32                                                                                            63|
+        |         OPCODE         ||   reg 1    |                             <zero>                             | |                                        32-bit immediate                                        |
+
+    - Category 9:   (a.k.a. jump)
+
+        |00                    07||08 |09 |10 |11           15||16                    23||24                    31| |32                                                                                           63|
+        |         OPCODE         ||   |   |   |   condition   ||                   jmp offset                     | |                                         32-bit address                                        |
+                        near jump?-/   |   |
+                                call?-/    |
+                                  return?-/
+
+    - Category 10:  (a.k.a. INT)
+
+        |00                    07||08                    15||16                     23||24                   31|
+        |         OPCODE         ||    interrupt vector    ||                     <zero>                       |
+
+    - Category 11:  (a.k.a. PortIO)
+
+        |00                    07||08                    15||16        19|20        23||24                    31|
+        |         OPCODE         ||          port          ||   reg 1    |               <zero>                 |
+
+Load/Store addressing modes:
+    - imm32                             -   0x0
+    - reg2 * immshl                     -   0x1
+    - imm32 + reg2 * immshl             -   0x2
+    - reg2 * immshl + reg3              -   0x3
+    - imm32 + reg2 * immshl + reg3      -   0x4
+
+Jump conditions encodings:
+    - <none>    -   0x00
+
+    - JC        -   0x01
+    - JNC       -   0x02
+    - JO        -   0x03
+    - JNO       -   0x04
+    - JN        -   0x05
+    - JNN       -   0x06
+
+    - JZ/JE     -   0x07
+    - JNZ/JNE   -   0x08
+
+    - JG        -   0x09
+    - JGE       -   0x0A
+    - JL        -   0x0B
+    - JLE       -   0x0C
+
+    - JA        -   0x0D
+    - JAE       -   0x0E
+    - JB        -   0x0F
+    - JBE       -   0x10
+
+    - <undefined>   ...
+
+Registers:
+    - Arithmetic Registers
+        - (0-14) General Purpose Registers (GPR):
+            - %r0 .. %r14
+        - (15) Stack Register (SP) (arithmetic register 15)
+    - Special Registers
+        - (16) Flags Register (FLAGS):
+            - Zero flag
+            - Carry flag
+            - Overflow flag
+            - Sign flag
+            - Privilege Mode
+            - ...
+        - Control Registers (CR):
+            - (17) CR0:
+                - enable interrupts
+                - single step trap (debug step-wise execution)
+                - enable paging
+                - ...
+            - (18) CR1 (32-bit):
+                - Page Directory address
+            - (19) CR2 (32-bit):
+                - Page Fault Address - address attempted to be accessed when page fault occured
+            - (20) CR3:     - Page fault status/flags
+                - is the page present
+                - write to a read-only page
+                - execute from a non-executable page
+                - accessed kernel page in user-mode
+        - (21) Interrupt Vector Table Address Register (IVTAR) (32-bit)
+        - Interrupt Service Routine Validity Registers (ISRVR)
+            - (22) ISRVR1 (32-bit)
+            - (23) ISRVR2 (32-bit)
+        - Debug Registers (DR):
+            - (24) DR0:
+                - enable debug registers (4 bits)
+                - index of debug that occured (2 bits)
+            - (25-28) DR1 .. DR4 (32-bit):
+                - address that triggers a breakpoint
+
+Memory Map:
+    - RAM and MMIO from 0x0000_0000 onward
+    - first boot instruction from ROM on 0xFFFF_FFF8 (preferably jump to the start of ROM code)
+    - 256 bytes dedicated to the Interrupt Vector Table (located in ROM/RAM)
+
+Interrupts:
+    Exceptions:
+        - Invalid Instruction
+        - Privilege Fault
+        - Page Fault
+        - Debug (single step trap)
+        - Breakpoint
+    Hardware/Software Interrupts:
+        - 8 hardware interrupts
+            - ...
+        - software interrupts with `int` instruction
+
+    Interrupt Vector Table:
+        - IVT address stored in the IVTAR
+        - 64 bits register (8 bytes) -> is the ISR present/valid?
+        - 64 entries * 32 bits (=256 bytes) -> address of the respective ISR
+
+Kernel-Mode only instructions:
+    - MOV to and from CR, IVTAR, ISRVR and DR registers
+    - IRET
+    - IN
+    - OUT
+    - CLI
+    - STI
+
+Port IO:
+    - Memory Manager
+        - 0x00 - set/get the depth of the allocated RAM
+        - 0x01 - flush the whole TLB
+        - 0x02 - evict the corresponding TLB entry for the address
+
+    - Cache
+        - 0x03 - evict the instruction cacheline for the address
+        - 0x04 - evict the data cacheline for the address
+        - 0x05 - "push the changes" of the instruction cacheline for the address
+        - 0x06 - "push the changes" of the data cacheline for the address
+
+Paging:
+    - Page directory entry:
+        | page table address | unused | present |
+    - Page table entry
+        | page frame address | unused | global | user en | execute en | write en | present |
