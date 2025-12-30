@@ -105,13 +105,13 @@ No operation is performed.
     - (0x11) <b>SMUL-RR</b><br/>
     Two arithmetic registers are multiplied and the 64 bit result is saved back
     in two arithmetic registers.<br/>
-    The numbers are treated as unsigned.<br/>
+    The numbers are treated as signed.<br/>
     Updates Zero, Carry, Overflow and Sign flags.
 
     - (0x12) <b>SMUL-R32</b><br/>
     An arithmetic register is multiplied with a 32-bit immediate and the 64 bit result
     is saved back in two arithmetic registers.<br/>
-    The numbers are treated as unsigned.<br/>
+    The numbers are treated as signed.<br/>
     Updates Zero, Carry, Overflow and Sign flags.
 
 - <b>AND</b>
